@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan Crecimiento Empresarial · Reporte diario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent:#15803D;
+    --accent-dark:#0E5A2A;
+    --tint:#E4F6E9;
+    --paper:#FFFDF8;
+    --ink:#1F2430;
+    --ink-soft:#646E7C;
+    --line:#C7E2CE;
+    --ok:#1B8A4B;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 18% 12%, rgba(21,128,61,.10), transparent 45%),
+      var(--tint);
+    min-height:100vh;
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    padding:36px 16px 60px;
+  }
+  .page-eyebrow{
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:8px;
+  }
+  .receipt{
+    position:relative;
+    max-width:440px;
+    margin:18px auto 0;
+    background:var(--paper);
+    box-shadow:0 28px 70px -28px rgba(10,40,20,.35);
+    padding-bottom:30px;
+  }
+  .receipt::before,.receipt::after{
+    content:"";
+    position:absolute;
+    left:0;right:0;height:14px;
+    background-image:
+      linear-gradient(135deg, var(--tint) 50%, transparent 50%),
+      linear-gradient(-135deg, var(--tint) 50%, transparent 50%);
+    background-size:16px 14px;
+    background-repeat:repeat-x;
+  }
+  .receipt::before{top:-13px;background-position:top;}
+  .receipt::after{bottom:-13px;background-position:bottom;transform:rotate(180deg);}
+
+  .receipt-head{
+    background:var(--accent);
+    color:#fff;
+    padding:26px 26px 22px;
+  }
+  .receipt-head .icon{font-size:26px;display:block;margin-bottom:6px;}
+  .receipt-head h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:21px;
+    font-weight:700;
+    margin:0 0 4px;
+    letter-spacing:-.01em;
+  }
+  .receipt-head p{
+    margin:0;
+    font-size:13px;
+    color:rgba(255,255,255,.82);
+  }
+
+  form{padding:6px 26px 0;}
+
+  .section-label{
+    display:flex;align-items:center;gap:10px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:26px 0 14px;
+  }
+  .section-label::before,.section-label::after{
+    content:"";flex:1;border-top:1px dashed var(--line);
+  }
+  form>.section-label:first-of-type{margin-top:22px;}
+
+  .field{margin-bottom:18px;}
+  .field-label{
+    display:block;
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--ink);
+    margin-bottom:7px;
+  }
+  .text-input,textarea{
+    width:100%;
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:8px;
+    padding:11px 13px;
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    color:var(--ink);
+  }
+  .text-input:focus,textarea:focus,.amount-input:focus-within{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(21,128,61,.15);
+  }
+  textarea{resize:vertical;min-height:64px;font-family:'Inter',sans-serif;}
+
+  .amount-input{
+    display:flex;align-items:center;
+    border:1px solid var(--line);
+    border-radius:8px;background:#fff;
+    overflow:hidden;
+  }
+  .amount-input span{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;font-size:14px;
+    color:var(--accent);
+    padding:0 4px 0 13px;
+  }
+  .amount-input input{
+    border:0;outline:none;flex:1;
+    padding:11px 13px 11px 6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:15px;color:var(--ink);
+    min-width:0;
+  }
+
+  .segmented{
+    display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  }
+  .segmented input{position:absolute;opacity:0;pointer-events:none;}
+  .segmented label{
+    flex:1;text-align:center;padding:10px 0;
+    font-size:14px;font-weight:500;color:var(--ink-soft);
+    cursor:pointer;user-select:none;
+    border-right:1px solid var(--line);
+    transition:background .15s,color .15s;
+  }
+  .segmented label:last-of-type{border-right:0;}
+  .segmented input:checked + label{
+    background:var(--accent);color:#fff;
+  }
+
+  .field.conditional{
+    border-left:2px solid var(--accent);
+    padding-left:14px;
+    margin-left:2px;
+  }
+
+  .field.total .amount-input{
+    border:1.5px dashed var(--accent);
+    background:var(--tint);
+  }
+  .field.total .amount-input input{font-size:18px;font-weight:600;}
+  .field.total .amount-input span{font-size:16px;}
+
+  .dynamic-group{
+    border-left:2px solid var(--accent);
+    padding-left:14px;
+    margin-left:2px;
+    margin-bottom:18px;
+  }
+  .dynamic-group > .field-label{display:block;margin-bottom:10px;}
+
+  .dynamic-row{display:flex;gap:8px;align-items:center;margin-bottom:10px;}
+  .dynamic-row .row-name{
+    flex:1.3;min-width:0;
+    border:1px solid var(--line);
+    background:#fff;border-radius:8px;
+    padding:10px 12px;
+    font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);
+  }
+  .dynamic-row .row-name:focus{
+    outline:none;border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(21,128,61,.15);
+  }
+
+  .amount-input.small{flex:1;}
+  .amount-input.small input{font-size:14px;padding:10px 12px 10px 4px;}
+  .amount-input.small span{padding:0 2px 0 11px;font-size:13px;}
+
+  .remove-row{
+    flex:none;width:30px;height:30px;border-radius:50%;
+    border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+    font-size:16px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .remove-row:hover{border-color:#D33;color:#D33;}
+
+  .add-row{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    width:100%;
+    border:1.5px dashed var(--accent);background:transparent;color:var(--accent);
+    border-radius:8px;padding:9px 12px;
+    font-family:'Inter',sans-serif;font-size:13.5px;font-weight:600;
+    cursor:pointer;margin-bottom:14px;
+  }
+  .add-row:hover{background:var(--tint);}
+
+  .total-box{
+    display:flex;justify-content:space-between;align-items:center;
+    border:1.5px dashed var(--accent);background:var(--tint);
+    border-radius:8px;padding:11px 14px;
+  }
+  .total-box span:first-child{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  .total-box .total-amount{
+    font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;color:var(--accent);
+  }
+
+  .helper{font-size:12px;color:var(--ink-soft);margin-top:14px;text-align:center;line-height:1.5;}
+  .wa-fallback{
+    display:none;
+    text-align:center;
+    margin-top:10px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--accent);
+    text-decoration:underline;
+  }
+
+  button.submit{
+    width:100%;
+    margin-top:22px;
+    background:var(--accent);
+    color:#fff;border:0;border-radius:9px;
+    padding:15px 18px;
+    font-family:'Inter',sans-serif;
+    font-size:15.5px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  button.submit:hover{background:var(--accent-dark);}
+  button.submit svg{width:18px;height:18px;flex:none;}
+
+  @media (max-width:480px){
+    .receipt-head{padding:22px 20px 18px;}
+    form{padding:6px 20px 0;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="page-eyebrow">Formulario 3 de 3</div>
+
+  <div class="receipt">
+    <div class="receipt-head">
+      <span class="icon">🟩</span>
+      <h1>Plan Crecimiento Empresarial</h1>
+      <p>Reporte diario del negocio</p>
+    </div>
+
+    <form id="reportForm" novalidate>
+
+      <div class="section-label">Negocio</div>
+
+      <div class="field" data-label="Nombre del negocio">
+        <label class="field-label" for="negocio">Nombre del negocio</label>
+        <input class="text-input" type="text" id="negocio" required placeholder="Ej. Bodega Don Pedro">
+      </div>
+
+      <div class="field" data-label="Fecha">
+        <label class="field-label" for="fecha">Fecha</label>
+        <input class="text-input" type="date" id="fecha" required>
+      </div>
+
+      <div class="section-label">Caja del día</div>
+
+      <div class="field" data-label="Ventas del día" data-prefix="S/ ">
+        <label class="field-label" for="ventas">Ventas del día</label>
+        <div class="amount-input"><span>S/</span><input type="number" id="ventas" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>
+      </div>
+
+      <div class="field" data-label="Gastos del día" data-prefix="S/ ">
+        <label class="field-label" for="gastos">Gastos del día</label>
+        <div class="amount-input"><span>S/</span><input type="number" id="gastos" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>
+      </div>
+
+      <div class="field" data-label="Compras realizadas hoy" data-prefix="S/ ">
+        <label class="field-label" for="compras">Compras realizadas hoy</label>
+        <div class="amount-input"><span>S/</span><input type="number" id="compras" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>
+      </div>
+
+      <div class="field total" data-label="Dinero en caja al cierre" data-prefix="S/ ">
+        <label class="field-label" for="caja">Dinero en caja al cierre</label>
+        <div class="amount-input"><span>S/</span><input type="number" id="caja" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>
+      </div>
+
+      <div class="section-label">Desempeño</div>
+
+      <div class="field" data-label="Número de clientes atendidos">
+        <label class="field-label" for="clientes">Número de clientes atendidos</label>
+        <input class="text-input" type="number" id="clientes" inputmode="numeric" min="0" placeholder="0">
+      </div>
+
+      <div class="field" data-label="Producto o servicio más vendido">
+        <label class="field-label" for="topProducto">Producto o servicio más vendido</label>
+        <input class="text-input" type="text" id="topProducto" placeholder="Ej. Pollo a la brasa">
+      </div>
+
+      <div class="field" data-label="Producto o servicio con menor venta">
+        <label class="field-label" for="lowProducto">Producto o servicio con menor venta</label>
+        <input class="text-input" type="text" id="lowProducto" placeholder="Ej. Ensalada">
+      </div>
+
+      <div class="field" data-label="¿Realizó alguna promoción hoy?">
+        <span class="field-label">¿Realizó alguna promoción hoy?</span>
+        <div class="segmented" data-toggle="promoDetalle">
+          <input type="radio" name="promoSiNo" id="promoSi" value="Sí"><label for="promoSi">Sí</label>
+          <input type="radio" name="promoSiNo" id="promoNo" value="No"><label for="promoNo">No</label>
+        </div>
+      </div>
+
+      <div class="field conditional" id="promoDetalle" data-label="Promoción realizada" hidden>
+        <label class="field-label" for="promoDetalleInput">Si realizó una promoción, indique cuál</label>
+        <input class="text-input" type="text" id="promoDetalleInput" placeholder="Ej. 2x1 en bebidas">
+      </div>
+
+      <div class="section-label">Contacto</div>
+
+      <div class="field" data-label="¿Recibió consultas por WhatsApp o redes sociales?">
+        <span class="field-label">¿Recibió consultas por WhatsApp o redes sociales?</span>
+        <div class="segmented" data-toggle="consultasCantidad">
+          <input type="radio" name="consultasSiNo" id="consultasSi" value="Sí"><label for="consultasSi">Sí</label>
+          <input type="radio" name="consultasSiNo" id="consultasNo" value="No"><label for="consultasNo">No</label>
+        </div>
+      </div>
+
+      <div class="field conditional" id="consultasCantidad" data-label="Cantidad aproximada de consultas recibidas" hidden>
+        <label class="field-label" for="consultasCantidadInput">Cantidad aproximada de consultas recibidas</label>
+        <input class="text-input" type="number" id="consultasCantidadInput" inputmode="numeric" min="0" placeholder="0">
+      </div>
+
+      <div class="section-label">Cuentas</div>
+
+      <div class="field" data-label="¿Tiene cuentas por cobrar?">
+        <span class="field-label">¿Tiene cuentas por cobrar?</span>
+        <div class="segmented" data-toggle="cobrarMonto">
+          <input type="radio" name="cobrarSiNo" id="cobrarSi" value="Sí"><label for="cobrarSi">Sí</label>
+          <input type="radio" name="cobrarSiNo" id="cobrarNo" value="No"><label for="cobrarNo">No</label>
+        </div>
+      </div>
+
+      <div class="dynamic-group conditional" id="cobrarMonto" data-total-label="Total por cobrar" hidden>
+        <span class="field-label">Agregue cada cliente y su monto</span>
+        <div class="dynamic-list" id="cobrarList" data-name-placeholder="Nombre del cliente"></div>
+        <button type="button" class="add-row" data-target="cobrarList">+ Agregar cliente</button>
+        <div class="total-box">
+          <span>Total por cobrar</span>
+          <span class="total-amount">S/ 0.00</span>
+        </div>
+      </div>
+
+      <div class="field" data-label="¿Tiene cuentas por pagar?">
+        <span class="field-label">¿Tiene cuentas por pagar?</span>
+        <div class="segmented" data-toggle="pagarMonto">
+          <input type="radio" name="pagarSiNo" id="pagarSi" value="Sí"><label for="pagarSi">Sí</label>
+          <input type="radio" name="pagarSiNo" id="pagarNo" value="No"><label for="pagarNo">No</label>
+        </div>
+      </div>
+
+      <div class="dynamic-group conditional" id="pagarMonto" data-total-label="Total por pagar" hidden>
+        <span class="field-label">Agregue cada entidad o persona y el monto</span>
+        <div class="dynamic-list" id="pagarList" data-name-placeholder="Entidad o persona"></div>
+        <button type="button" class="add-row" data-target="pagarList">+ Agregar deuda</button>
+        <div class="total-box">
+          <span>Total por pagar</span>
+          <span class="total-amount">S/ 0.00</span>
+        </div>
+      </div>
+
+      <div class="section-label">Notas</div>
+
+      <div class="field" data-label="¿Qué problema tuvo hoy en el negocio?">
+        <label class="field-label" for="problema">¿Qué problema tuvo hoy en el negocio?</label>
+        <textarea id="problema" rows="2" placeholder="Opcional"></textarea>
+      </div>
+
+      <div class="field" data-label="Observaciones o comentarios">
+        <label class="field-label" for="obs">Observaciones o comentarios</label>
+        <textarea id="obs" rows="3" placeholder="Opcional"></textarea>
+      </div>
+
+      <button class="submit" type="submit">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 20l1.6-4.8A8 8 0 1 1 8.6 19L3 20Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 11.2c.5 2 2.3 3.6 4.3 4" stroke="white" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Enviar reporte por WhatsApp
+      </button>
+      <p class="helper">Al enviar se abrirá WhatsApp con el reporte listo para elegir el chat de destino.</p>
+      <a id="waFallback" class="wa-fallback" target="_blank" rel="noopener">Si WhatsApp no se abrió automáticamente, toca aquí</a>
+    </form>
+  </div>
+
+<script>
+  document.getElementById('fecha').valueAsDate = new Date();
+
+  function addDynamicRow(list){
+    const row = document.createElement('div');
+    row.className = 'dynamic-row';
+    row.innerHTML =
+      '<input type="text" class="row-name" placeholder="' + (list.dataset.namePlaceholder || 'Nombre') + '">' +
+      '<div class="amount-input small"><span>S/</span><input type="number" class="row-amount" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>' +
+      '<button type="button" class="remove-row" aria-label="Quitar">×</button>';
+    list.appendChild(row);
+    const group = list.closest('.dynamic-group');
+    row.querySelector('.row-amount').addEventListener('input', ()=> updateTotal(group));
+    row.querySelector('.remove-row').addEventListener('click', ()=>{
+      row.remove();
+      updateRemoveButtons(list);
+      updateTotal(group);
+    });
+    updateRemoveButtons(list);
+  }
+
+  function updateRemoveButtons(list){
+    const rows = list.querySelectorAll('.dynamic-row');
+    rows.forEach(r=>{
+      r.querySelector('.remove-row').style.visibility = rows.length > 1 ? 'visible' : 'hidden';
+    });
+  }
+
+  function updateTotal(group){
+    if(!group) return;
+    let total = 0;
+    group.querySelectorAll('.row-amount').forEach(inp=>{ total += parseFloat(inp.value) || 0; });
+    const totalEl = group.querySelector('.total-amount');
+    if(totalEl) totalEl.textContent = 'S/ ' + total.toFixed(2);
+  }
+
+  document.querySelectorAll('.add-row').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      addDynamicRow(document.getElementById(btn.dataset.target));
+    });
+  });
+
+  document.querySelectorAll('.segmented[data-toggle]').forEach(seg=>{
+    const target = document.getElementById(seg.dataset.toggle);
+    const isDynamic = target.classList.contains('dynamic-group');
+    seg.querySelectorAll('input[type=radio]').forEach(radio=>{
+      radio.addEventListener('change', ()=>{
+        if(radio.checked && radio.value === 'Sí'){
+          target.hidden = false;
+          if(isDynamic){
+            const list = target.querySelector('.dynamic-list');
+            if(list.children.length === 0){ addDynamicRow(list); }
+          }
+        } else if(radio.checked){
+          target.hidden = true;
+          if(!isDynamic){
+            const inp = target.querySelector('input,textarea');
+            if(inp) inp.value = '';
+          }
+        }
+      });
+    });
+  });
+
+  document.getElementById('reportForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!this.checkValidity()){ this.reportValidity(); return; }
+
+    const lines = ['*🟩 PLAN CRECIMIENTO EMPRESARIAL – Reporte diario*'];
+    document.querySelectorAll('.field, .dynamic-group').forEach(field=>{
+      if(field.offsetParent === null) return;
+
+      if(field.classList.contains('dynamic-group')){
+        let total = 0, any = false;
+        field.querySelectorAll('.dynamic-row').forEach(row=>{
+          const name = row.querySelector('.row-name').value.trim();
+          const raw = row.querySelector('.row-amount').value;
+          const amt = parseFloat(raw) || 0;
+          if(name || raw){
+            any = true;
+            lines.push(`  • ${name || 'Sin nombre'}: S/ ${amt.toFixed(2)}`);
+            total += amt;
+          }
+        });
+        if(any) lines.push(`${field.dataset.totalLabel}: S/ ${total.toFixed(2)}`);
+        return;
+      }
+
+      const label = field.dataset.label;
+      let value = '';
+      const radios = field.querySelectorAll('input[type=radio]');
+      if(radios.length){
+        const checked = field.querySelector('input[type=radio]:checked');
+        value = checked ? checked.value : '';
+      } else {
+        const input = field.querySelector('input,textarea,select');
+        value = input ? input.value.trim() : '';
+      }
+      if(!value) return;
+      const prefix = field.dataset.prefix || '';
+      lines.push(`${label}: ${prefix}${value}`);
+    });
+
+    const message = lines.join('\n');
+    const url = 'https://wa.me/?text=' + encodeURIComponent(message);
+
+    const fallback = document.getElementById('waFallback');
+    fallback.href = url;
+    fallback.style.display = 'block';
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+</script>
+
+</body>
+</html>
